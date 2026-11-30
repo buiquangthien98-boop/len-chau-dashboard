@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lên Chậu · Thống kê</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #120a2e; --card: #1c1240; --line: rgba(255,255,255,.08);
+    --ink: #f4efff; --ink2: #b9a6dd; --ink3: #7e6aa8;
+    --accent: #c06bff; --accent2: #4ee6ff; --gold: #ffd36e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 600px at 80% -10%, #3a1a7a 0%, transparent 60%), var(--bg);
+    color: var(--ink); font-family: 'Fira Sans', system-ui, sans-serif; min-height: 100vh; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 24px 64px; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
+  header img { width: 56px; height: 56px; border-radius: 16px; }
+  h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.01em; }
+  .sub { color: var(--ink2); font-size: 14px; margin-top: 2px; }
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 24px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px; }
+  .tile .k { color: var(--ink2); font-size: 13px; font-weight: 600; }
+  .tile .v { font-size: 34px; font-weight: 800; margin-top: 6px; line-height: 1; }
+  .tile .h { color: var(--ink3); font-size: 12px; margin-top: 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 20px 12px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 2px; font-size: 16px; font-weight: 800; }
+  .card .note { color: var(--ink3); font-size: 12px; margin-bottom: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .ax { fill: var(--ink3); font-size: 11px; }
+  .grid line { stroke: var(--line); }
+  .bar { transition: opacity .15s; }
+  .bar.dim { opacity: .35; }
+  .tip { position: fixed; pointer-events: none; background: #2a1d5c; border: 1px solid rgba(255,255,255,.15);
+    border-radius: 10px; padding: 8px 10px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.4); opacity: 0; transition: opacity .1s; }
+  .tip b { display: block; font-size: 12px; color: var(--ink2); font-weight: 600; margin-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--ink3); font-weight: 600; font-size: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  td { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: 0; }
+  .meter { height: 6px; background: rgba(255,255,255,.06); border-radius: 3px; margin-top: 6px; }
+  .meter i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+  footer { color: var(--ink3); font-size: 12px; margin-top: 24px; text-align: center; }
+  .err { color: var(--gold); }
+  @media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, 1fr); } .tile:last-child { grid-column: span 2; } .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo.png" alt="">
+    <div><h1>Lên Chậu · Thống kê</h1><div class="sub" id="capNhat">Đang tải…</div></div>
+  </header>
+  <div class="tiles" id="tiles"></div>
+  <div class="card">
+    <h2>Lượt bấm mỗi ngày</h2><div class="note">30 ngày gần nhất · mỗi lần bấm nút hoặc gõ lệnh tính 1 lượt</div>
+    <div id="cLuot"></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>Người chơi mỗi ngày</h2><div class="note">số người có bấm ít nhất 1 lần</div><div id="cNguoi"></div></div>
+    <div class="card"><h2>Server có người chơi mỗi ngày</h2><div class="note">số server có ít nhất 1 lượt bấm</div><div id="cSv"></div></div>
+  </div>
+  <div class="card">
+    <h2>Server dùng nhiều nhất</h2><div class="note">7 ngày gần nhất · tên server khác được ẩn để giữ riêng tư</div>
+    <table id="top"></table>
+  </div>
+  <footer>Số liệu bot tự cập nhật mỗi 30 phút.</footer>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+const vn = n => Number(n).toLocaleString('vi-VN');
+const tip = document.getElementById('tip');
+function bars(el, ds, key, mau, donVi) {
+  const W = Math.max(280, el.clientWidth), H = el.closest('.grid2') ? 200 : 240, L = 40, R = 8, T = 10, B = 26;
+  const max = Math.max(1, ...ds.map(d => d[key]));
+  const tho = max / 4, mu = Math.pow(10, Math.floor(Math.log10(tho))), buoc = Math.max(1, [1, 2, 2.5, 5, 10].map(m => m * mu).find(v => v >= tho)), top = buoc * 4;   // vạch chia tròn số
+  const n = ds.length, cw = (W - L - R) / n, bw = Math.max(4, cw - 4);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${donVi} mỗi ngày"><g class="grid">`;
+  for (let k = 0; k <= 4; k++) { const y = T + (H - T - B) * (1 - k / 4); s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text class="ax" x="${L - 8}" y="${y + 4}" text-anchor="end">${vn(Math.round(top * k / 4))}</text>`; }
+  s += '</g>';
+  ds.forEach((d, i) => {
+    const h = (H - T - B) * d[key] / top, x = L + i * cw + (cw - bw) / 2, y = H - B - h, r = Math.min(4, bw / 2, h);
+    s += `<path class="bar" data-i="${i}" fill="${mau}" d="M${x},${H - B} V${y + r} q0,-${r} ${r},-${r} h${bw - 2 * r} q${r},0 ${r},${r} V${H - B} Z"/>`;
+    s += `<rect data-i="${i}" x="${L + i * cw}" y="${T}" width="${cw}" height="${H - T - B}" fill="transparent"/>`;
+    const st = Math.ceil(n / Math.max(3, Math.floor(W / 90))); if (i % st === 0 && (n - 1 - i >= st / 2 || i === n - 1) || (i === n - 1 && (n - 1) % st >= st / 2)) s += `<text class="ax" x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${d.ngay.slice(8)}/${d.ngay.slice(5, 7)}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+  const svg = el.firstChild;
+  svg.addEventListener('mousemove', e => {
+    const i = e.target.dataset.i; if (i == null) return;
+    svg.querySelectorAll('.bar').forEach(b => b.classList.toggle('dim', b.dataset.i !== i));
+    const d = ds[i]; tip.innerHTML = `<b>${d.ngay.slice(8)}/${d.ngay.slice(5, 7)}</b>${vn(d[key])} ${donVi}`;
+    tip.style.opacity = 1; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY - 10) + 'px';
+  });
+  svg.addEventListener('mouseleave', () => { tip.style.opacity = 0; svg.querySelectorAll('.bar').forEach(b => b.classList.remove('dim')); });
+}
+fetch('data.json?t=' + Date.now()).then(r => r.json()).then(d => {
+  const t = new Date(d.capNhat);
+  document.getElementById('capNhat').textContent = 'Cập nhật lúc ' + t.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+  const hn = d.ngay[d.ngay.length - 1] || { luot: 0, nguoi: 0 };
+  document.getElementById('tiles').innerHTML = [
+    ['Server', d.sv, `${vn(d.thanhVien)} thành viên`],
+    ['Người đã chơi', d.nguoiChoi, 'từ trước tới nay'],
+    ['Chơi 24 giờ', d.hd24, 'người'],
+    ['Chơi 7 ngày', d.hd7, 'người'],
+    ['Lượt hôm nay', hn.luot, `${vn(hn.nguoi)} người bấm`],
+  ].map(([k, v, h]) => `<div class="tile"><div class="k">${k}</div><div class="v">${vn(v)}</div><div class="h">${h}</div></div>`).join('');
+  bars(document.getElementById('cLuot'), d.ngay, 'luot', '#c06bff', 'lượt');
+  bars(document.getElementById('cNguoi'), d.ngay, 'nguoi', '#4ee6ff', 'người');
+  bars(document.getElementById('cSv'), d.ngay, 'sv', '#ffd36e', 'server');
+  const mx = Math.max(1, ...d.topSv.map(s => s.luot));
+  document.getElementById('top').innerHTML = '<tr><th>Server</th><th class="n">Thành viên</th><th class="n">Lượt</th></tr>' +
+    (d.topSv.length ? d.topSv.map(s => `<tr><td>${s.ten}<div class="meter"><i style="width:${s.luot / mx * 100}%"></i></div></td><td class="n">${vn(s.tv)}</td><td class="n">${vn(s.luot)}</td></tr>`).join('')
+      : '<tr><td colspan="3" class="err">Chưa có số liệu.</td></tr>');
+  let hen; addEventListener('resize', () => { clearTimeout(hen); hen = setTimeout(() => { bars(document.getElementById('cLuot'), d.ngay, 'luot', '#c06bff', 'lượt'); bars(document.getElementById('cNguoi'), d.ngay, 'nguoi', '#4ee6ff', 'người'); bars(document.getElementById('cSv'), d.ngay, 'sv', '#ffd36e', 'server'); }, 150); });
+}).catch(() => { document.getElementById('capNhat').innerHTML = '<span class="err">Chưa đọc được số liệu.</span>'; });
+</script>
+</body>
+</html>
