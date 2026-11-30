@@ -1,1 +1,23 @@
-{"capNhat": "2026-11-30T15:50:00Z", "sv": 0, "thanhVien": 0, "nguoiChoi": 0, "hd24": 0, "hd7": 0, "ngay": [], "topSv": []}
+{
+ "capNhat": "2026-11-30T15:59:17.799Z",
+ "sv": 3,
+ "thanhVien": 34,
+ "nguoiChoi": 5,
+ "hd24": 5,
+ "hd7": 5,
+ "ngay": [
+  {
+   "ngay": "2026-11-30",
+   "luot": 73,
+   "nguoi": 4,
+   "sv": 1
+  }
+ ],
+ "topSv": [
+  {
+   "ten": "Server #2",
+   "tv": 27,
+   "luot": 73
+  }
+ ]
+}
