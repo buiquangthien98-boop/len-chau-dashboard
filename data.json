@@ -1,5 +1,5 @@
 {
- "capNhat": "2026-12-15T06:48:32.247Z",
+ "capNhat": "2026-12-15T07:18:32.446Z",
  "sv": 3,
  "thanhVien": 45,
  "nguoiChoi": 7,
@@ -98,16 +98,21 @@
   },
   {
    "ngay": "2026-12-15",
-   "luot": 366,
+   "luot": 392,
    "nguoi": 5,
-   "sv": 1
+   "sv": 2
   }
  ],
  "topSv": [
   {
    "ten": "Server #1",
    "tv": 26,
-   "luot": 5653
+   "luot": 5678
+  },
+  {
+   "ten": "Server #2",
+   "tv": 17,
+   "luot": 1
   },
   {
    "ten": "Vườn Địa Đàng",
