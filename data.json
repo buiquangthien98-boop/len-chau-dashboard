@@ -1,5 +1,5 @@
 {
- "capNhat": "2026-12-30T22:07:36.963Z",
+ "capNhat": "2026-12-30T22:37:36.961Z",
  "sv": 3,
  "thanhVien": 46,
  "nguoiChoi": 9,
@@ -182,16 +182,16 @@
   },
   {
    "ngay": "2026-12-31",
-   "luot": 0,
-   "nguoi": 0,
-   "sv": 0
+   "luot": 39,
+   "nguoi": 1,
+   "sv": 1
   }
  ],
  "topSv": [
   {
    "ten": "Server #1",
    "tv": 28,
-   "luot": 3099
+   "luot": 3138
   }
  ]
 }
